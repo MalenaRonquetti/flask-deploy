@@ -21,7 +21,7 @@ log "2/4 Docker installeren indien nodig"
 if command -v docker >/dev/null 2>&1; then
     log "Docker al aanwezig: $(docker --version)"
 else
-    sudo apt-get update -q
+    apt_update
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q docker.io git curl
 fi
 

@@ -20,7 +20,7 @@ for pkg in python3 python3-venv python3-pip git curl; do
 done
 if [ -n "$NEEDED" ]; then
     log "Installeren:$NEEDED"
-    sudo apt-get update -q
+    apt_update
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q $NEEDED
 else
     log "Alles al aanwezig"
