@@ -27,7 +27,7 @@ case "$MODE" in
     D="docker"; docker info >/dev/null 2>&1 || D="sudo docker"
     for app in $APPS; do
         port=$(app_port $app)
-        $D build -t "$app:latest" "$REPO_ROOT/apps/$app"
+        $D build --build-arg BASE_IMAGE=python:3.12-slim-bullseye -t "$app:latest" "$REPO_ROOT/apps/$app"
         $D run -d --name "$app" -p "$port:$port" "$app:latest"
     done
     $D image ls | grep -E "REPOSITORY|flask_app"
