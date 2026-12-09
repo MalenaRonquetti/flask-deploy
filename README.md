@@ -1,6 +1,6 @@
 # Automated Deployment of Flask Applications
 
-Infrastructure & Cloud, les van 9 december 2026. Team: _(namen invullen)_
+Infrastructure & Cloud, les van 9 december 2026. Naam: Malena Ronquetti
 
 Deze repository deployt twee Flask-applicaties automatisch vanaf de LABVM op een Linux-server (`ubuntu-te`) in CML:
 
