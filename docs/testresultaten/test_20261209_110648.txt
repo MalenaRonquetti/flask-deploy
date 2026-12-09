@@ -1,0 +1,18 @@
+End-to-end test 09/12/2026 11:06:48 vanaf labvm (10.0.2.15)
+Server intern 10.123.7.254, extern via R1 192.168.132.100
+--- Extern (via Static PAT) ---
+PASS  flask_app extern      http://192.168.132.100:50505
+PASS  flask_app /health     extern
+PASS  login-app extern      https://192.168.132.100:55555
+PASS  login-app signup (test110648) extern
+PASS  login-app login  (test110648) extern
+PASS  login-app fout wachtwoord geweigerd
+--- Intern (op de server) ---
+PASS  flask_app intern 127.0.0.1
+PASS  flask_app intern 10.123.7.254
+PASS  login-app intern 10.123.7.254
+--- Versies ---
+flask_app:       {"app":"flask_app","status":"ok","version":"v1.0"}
+flask_app_login: {"app":"flask_app_login","status":"ok","version":"v1.0"}
+Gateway-IP dat flask_app ziet: Gateway: 192.168.132.1
+Resultaat: 9 geslaagd, 0 mislukt
