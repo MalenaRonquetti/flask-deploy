@@ -1,0 +1,48 @@
+#cloud-config
+# ubuntu-te (groep 7): na een wipe staat de server vanzelf volledig klaar
+#  - netwerk via network-config (10.123.7.254, gateway 10.123.7.250, DNS 192.168.132.2)
+#  - /data (datadisk) en Docker-opslag op /data (systeemschijf is maar 2,9 GB)
+#  - SSH-sleutel van de LABVM, zodat de deployment zonder wachtwoord werkt
+#  - software: git, python3-venv, docker.io, ...
+#  - de apps worden uit GitHub gehaald en als containers gestart
+hostname: ubuntu-te
+manage_etc_hosts: true
+system_info:
+  default_user:
+    name: cisco
+    lock_passwd: false
+password: cisco
+chpasswd: { expire: false }
+ssh_pwauth: true
+ssh_authorized_keys:
+  - __LABVM_PUBLIC_KEY__
+
+bootcmd:
+  # datadisk /dev/vdb op /data (zoals in het lab van de docent)
+  - [ sh, -c, 'mkdir -p /data; blkid /dev/vdb | grep -q TYPE || mkfs.ext4 -F /dev/vdb; grep -q "^/dev/vdb " /etc/fstab || echo "/dev/vdb /data ext4 defaults 0 2" >> /etc/fstab; mountpoint -q /data || mount /data' ]
+  # Docker- en containerd-opslag op /data via bind mounts
+  - [ sh, -c, 'mkdir -p /data/docker /data/containerd /var/lib/docker /var/lib/containerd; grep -q " /var/lib/docker " /etc/fstab || echo "/data/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=/data 0 0" >> /etc/fstab; grep -q " /var/lib/containerd " /etc/fstab || echo "/data/containerd /var/lib/containerd none bind,x-systemd.requires-mounts-for=/data 0 0" >> /etc/fstab; mountpoint -q /var/lib/docker || mount /var/lib/docker; mountpoint -q /var/lib/containerd || mount /var/lib/containerd' ]
+
+package_update: true
+packages:
+  - openssh-server
+  - git
+  - curl
+  - sqlite3
+  - python3
+  - python3-pip
+  - python3-venv
+  - docker.io
+
+runcmd:
+  - [ systemctl, enable, --now, docker ]
+  - [ usermod, -aG, docker, cisco ]
+  - [ sh, -c, 'mkdir -p /data/flask/logs /data/flask/db && chown cisco:cisco /data /data/flask /data/flask/logs /data/flask/db' ]
+  # apps uit GitHub halen en als containers starten (log: /data/flask/logs/autodeploy.log)
+  - [ su, '-', cisco, '-c', 'git clone -q __REPO_URL__ /data/flask/flask-deploy && bash /data/flask/flask-deploy/scripts/deploy_docker.sh > /data/flask/logs/autodeploy.log 2>&1' ]
+
+write_files:
+  - path: /etc/motd
+    content: |
+      ubuntu-te (groep 7) - automatisch opgezet door cloud-init
+      Apps: /data/flask/flask-deploy  |  log: /data/flask/logs/autodeploy.log

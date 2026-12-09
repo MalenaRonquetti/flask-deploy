@@ -1,0 +1,38 @@
+hostname router-1
+no logging console
+ip domain name cml.local
+username cisco privilege 15 secret cisco
+!
+interface Ethernet0/0
+ description EXTERNAL - VMware NAT 192.168.132.0/24
+ ip address 192.168.132.100 255.255.255.0
+ mac-address 0050.5600.0777
+ ip nat outside
+ no shutdown
+!
+interface Ethernet0/1
+ description INTERNAL - SW2 - 10.123.7.0/24
+ ip address 10.123.7.250 255.255.255.0
+ ip nat inside
+ no shutdown
+!
+interface Ethernet0/2
+ no ip address
+ shutdown
+!
+interface Ethernet0/3
+ no ip address
+ shutdown
+!
+ip route 0.0.0.0 0.0.0.0 192.168.132.2
+access-list 1 permit 10.123.7.0 0.0.0.255
+ip nat inside source list 1 interface Ethernet0/0 overload
+ip nat inside source static tcp 10.123.7.254 22 interface Ethernet0/0 2222
+ip nat inside source static tcp 10.123.7.254 5050 interface Ethernet0/0 50505
+ip nat inside source static tcp 10.123.7.254 5555 interface Ethernet0/0 55555
+!
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+end
