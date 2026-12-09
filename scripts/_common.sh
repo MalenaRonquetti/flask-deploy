@@ -14,3 +14,11 @@ wait_health() {
     done
     log "FOUT: $url antwoordt niet"; return 1
 }
+# apt-get update die niet stopt op de kapotte Docker-bron van cloud-init
+apt_update() {
+    if ! sudo apt-get update -q; then
+        log "apt update faalde: kapotte Docker-bron verwijderen en opnieuw proberen"
+        sudo rm -f /etc/apt/sources.list.d/docker.list
+        sudo apt-get update -q
+    fi
+}
