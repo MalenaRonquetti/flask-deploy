@@ -1,0 +1,9 @@
+# Niet meekopiëren in het image
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.db
+*.log
+Dockerfile
+.dockerignore

@@ -30,6 +30,8 @@ ip nat inside source list 1 interface Ethernet0/0 overload
 ip nat inside source static tcp 10.123.7.254 22 interface Ethernet0/0 2222
 ip nat inside source static tcp 10.123.7.254 5050 interface Ethernet0/0 50505
 ip nat inside source static tcp 10.123.7.254 5555 interface Ethernet0/0 55555
+ip nat inside source static tcp 10.123.7.254 5051 interface Ethernet0/0 50506
+ip nat inside source static tcp 10.123.7.254 5556 interface Ethernet0/0 55556
 !
 ip ssh version 2
 line vty 0 4

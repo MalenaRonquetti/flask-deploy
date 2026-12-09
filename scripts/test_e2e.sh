@@ -27,6 +27,16 @@ check "login-app extern      $EXT_LOGIN"        "Flask App Login"       curl -sk
 check "login-app signup ($U) extern"            "aangemaakt"            curl -sk --max-time 5 -X POST -F "username=$U" -F "password=$P" "$EXT_LOGIN/signup"
 check "login-app login  ($U) extern"            "Welkom"                curl -sk --max-time 5 -X POST -F "username=$U" -F "password=$P" "$EXT_LOGIN/login"
 check "login-app fout wachtwoord geweigerd"     "Ongeldige"             curl -sk --max-time 5 -X POST -F "username=$U" -F "password=fout" "$EXT_LOGIN/login"
+# --- Replica's (alleen bij Docker): 2de container, gedeelde database ---
+if $SSH "sudo docker ps --format '{{.Names}}'" 2>/dev/null | grep -q "flask_app_login_2"; then
+    EXT_APP2="http://$SSH_HOST:$((EXT_PORT_APP + 1))"; EXT_LOGIN2="https://$SSH_HOST:$((EXT_PORT_LOGIN + 1))"
+    U2="replica$(date +%H%M%S)"
+    echo "--- Replica's: 2 containers per app uit hetzelfde image ---"
+    check "flask_app_2 extern     $EXT_APP2"   "flask_app_2"        curl -s --max-time 5 "$EXT_APP2/health"
+    check "login_2 extern         $EXT_LOGIN2" "flask_app_login_2"  curl -sk --max-time 5 "$EXT_LOGIN2/health"
+    check "signup ($U2) op container 1"         "aangemaakt"         curl -sk --max-time 5 -X POST -F "username=$U2" -F "password=$P" "$EXT_LOGIN/signup"
+    check "login  ($U2) op container 2 (zelfde database)" "Welkom"   curl -sk --max-time 5 -X POST -F "username=$U2" -F "password=$P" "$EXT_LOGIN2/login"
+fi
 echo "--- Intern (op de server) ---"
 check "flask_app intern 127.0.0.1"   "Called via IP Gateway" $SSH "curl -s --max-time 5 http://127.0.0.1:$PORT_APP/"
 check "flask_app intern $SERVER_IP"  "Called via IP Gateway" $SSH "curl -s --max-time 5 http://$SERVER_IP:$PORT_APP/"
@@ -34,6 +44,7 @@ check "login-app intern $SERVER_IP"  "Flask App Login"       $SSH "curl -sk --ma
 echo "--- Versies ---"
 echo "flask_app:       $(curl -s --max-time 5 "$EXT_APP/health")"
 echo "flask_app_login: $(curl -sk --max-time 5 "$EXT_LOGIN/health")"
+echo "Containers op de server:"; $SSH "sudo docker ps --format '  {{.Names}}  {{.Ports}}'" 2>/dev/null || true
 echo "Gateway-IP dat flask_app ziet: $(curl -s --max-time 5 "$EXT_APP/" | grep -o 'Gateway: [0-9.]*')"
 echo "Resultaat: $PASS geslaagd, $FAIL mislukt"
 } | tee "$OUT"

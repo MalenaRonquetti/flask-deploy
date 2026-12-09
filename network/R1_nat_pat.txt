@@ -34,10 +34,14 @@ ip nat inside source list 1 interface Ethernet0/0 overload
 ! extern 192.168.132.100:2222 -> server:22    (SSH voor de automatische deployment)
 ! extern 192.168.132.100:50505 -> server:5050  (flask_app)
 ! extern 192.168.132.100:55555 -> server:5555  (flask_app_login, https)
+! extern 192.168.132.100:50506 -> server:5051  (flask_app_2, 2de container)
+! extern 192.168.132.100:55556 -> server:5556  (flask_app_login_2, 2de container)
 ! (5050/5555 extern kan niet: "%Port is being used by system" op IOL; de docent kiest 50505)
 ip nat inside source static tcp 10.123.7.254 22   interface Ethernet0/0 2222
 ip nat inside source static tcp 10.123.7.254 5050 interface Ethernet0/0 50505
 ip nat inside source static tcp 10.123.7.254 5555 interface Ethernet0/0 55555
+ip nat inside source static tcp 10.123.7.254 5051 interface Ethernet0/0 50506
+ip nat inside source static tcp 10.123.7.254 5556 interface Ethernet0/0 55556
 !
 end
 write memory

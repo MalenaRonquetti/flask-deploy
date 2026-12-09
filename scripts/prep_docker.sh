@@ -17,6 +17,22 @@ sudo mkdir -p "$BASE_DIR"
 sudo chown "$(id -un):$(id -gn)" "$BASE_DIR"
 mkdir -p "$LOG_DIR" "$DB_DIR"
 
+home_link
+
+# De systeemschijf van ubuntu-te is klein (2,9 GB): Docker-opslag op de datadisk /data
+if mountpoint -q /data && ! mountpoint -q /var/lib/docker; then
+    log "Docker-opslag op /data zetten (bind mounts)"
+    sudo systemctl stop docker docker.socket containerd 2>/dev/null || true
+    sudo mkdir -p /data/docker /data/containerd /var/lib/docker /var/lib/containerd
+    grep -q " /var/lib/docker " /etc/fstab || \
+        echo "/data/docker /var/lib/docker none bind,x-systemd.requires-mounts-for=/data 0 0" | sudo tee -a /etc/fstab >/dev/null
+    grep -q " /var/lib/containerd " /etc/fstab || \
+        echo "/data/containerd /var/lib/containerd none bind,x-systemd.requires-mounts-for=/data 0 0" | sudo tee -a /etc/fstab >/dev/null
+    sudo mount /var/lib/docker
+    sudo mount /var/lib/containerd
+fi
+df -h / /data | sed 's/^/    /'
+
 log "2/4 Docker installeren indien nodig"
 if command -v docker >/dev/null 2>&1; then
     log "Docker al aanwezig: $(docker --version)"

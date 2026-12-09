@@ -14,12 +14,20 @@ import hashlib
 import secrets
 import datetime
 import os
+import socket
 
 app = Flask(__name__)
 # In Docker zet je DB_PATH op een volume, zodat gebruikers een nieuwe container overleven
 DB_NAME = os.environ.get("DB_PATH", "user.db")
 VERSION = "v1.0"
+INSTANCE = os.environ.get("INSTANCE", socket.gethostname())
 PBKDF2_ITERATIONS = 200_000
+
+
+@app.context_processor
+def add_instance():
+    # elke pagina toont welke container antwoordde
+    return {"instance": INSTANCE, "db_path": DB_NAME}
 
 
 def get_db():
@@ -63,7 +71,7 @@ def home():
 
 @app.route("/health")
 def health():
-    return {"app": "flask_app_login", "status": "ok", "version": VERSION}
+    return {"app": "flask_app_login", "instance": INSTANCE, "status": "ok", "version": VERSION}
 
 
 @app.route("/delete/all", methods=["GET", "POST", "DELETE"])

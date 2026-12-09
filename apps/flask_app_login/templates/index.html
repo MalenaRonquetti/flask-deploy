@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/static/style.css" /></head>
 <body>
     <h1>Flask App Login ({{ version }})</h1>
-    <p>Called via IP Gateway: {{ request.remote_addr }}</p>
+    <p>Called via IP Gateway: {{ request.remote_addr }} | Container: <b>{{ instance }}</b></p>
     <h2>Veilig (salted hash)</h2>
     <ul>
         <li><a href="/signup">Account aanmaken</a></li>

@@ -39,6 +39,7 @@ for app in $APPS; do
     log "$app: $("$VENV_DIR/$app/bin/pip" list 2>/dev/null | grep -i '^flask ' | tr -s ' ')"
 done
 
+home_link
 log "4/4 Controle"
 ls -ld "$VENV_DIR"/* "$LOG_DIR" "$RUN_DIR" "$DB_DIR"
 log "prep_venv klaar"

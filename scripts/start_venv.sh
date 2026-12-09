@@ -5,6 +5,7 @@
 # ============================================================
 source "$(dirname "$0")/_common.sh"
 bash "$REPO_ROOT/scripts/stop_venv.sh"
+remove_containers                      # containers gebruiken dezelfde poorten
 
 for app in $APPS; do
     cd "$APP_DIR/apps/$app"

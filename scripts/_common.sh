@@ -14,11 +14,27 @@ wait_health() {
     done
     log "FOUT: $url antwoordt niet"; return 1
 }
+
 # apt-get update die niet stopt op de kapotte Docker-bron van cloud-init
+# (bij de eerste boot had de server geen internet: de GPG-sleutel van download.docker.com ontbreekt)
 apt_update() {
     if ! sudo apt-get update -q; then
         log "apt update faalde: kapotte Docker-bron verwijderen en opnieuw proberen"
         sudo rm -f /etc/apt/sources.list.d/docker.list
         sudo apt-get update -q
     fi
+}
+
+# Link in de home-map, zodat de deployment zichtbaar is met ls -l ~
+home_link() {
+    ln -sfn "$BASE_DIR" "$HOME/flask"
+    log "Link gemaakt: ~/flask -> $BASE_DIR"
+}
+
+# Alle Flask-containers verwijderen (bij overschakelen naar venv)
+remove_containers() {
+    command -v docker >/dev/null 2>&1 || return 0
+    local ids; ids=$(sudo docker ps -aq --filter "name=flask_app" 2>/dev/null)
+    [ -n "$ids" ] && sudo docker rm -f $ids >/dev/null && log "Flask-containers verwijderd"
+    return 0
 }
