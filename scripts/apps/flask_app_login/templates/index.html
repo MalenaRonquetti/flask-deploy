@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Flask App Login</title>
+<link rel="stylesheet" href="/static/style.css" /></head>
+<body>
+    <h1>Flask App Login ({{ version }})</h1>
+    <p>Called via IP Gateway: {{ request.remote_addr }} | Container: <b>{{ instance }}</b></p>
+    <h2>Veilig (salted hash)</h2>
+    <ul>
+        <li><a href="/signup">Account aanmaken</a></li>
+        <li><a href="/login">Inloggen</a></li>
+        <li><a href="/update">Wachtwoord wijzigen</a></li>
+        <li><a href="/users">Overzicht gebruikers</a></li>
+    </ul>
+    <h2>Ter vergelijking (Lab 6.5.10)</h2>
+    <ul>
+        <li><a href="/signup/v1">Signup v1</a> / <a href="/login/v1">Login v1</a> (platte tekst)</li>
+        <li><a href="/signup/v2">Signup v2</a> / <a href="/login/v2">Login v2</a> (SHA-256 zonder salt)</li>
+    </ul>
+</body>
+</html>

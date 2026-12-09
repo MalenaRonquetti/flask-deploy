@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>{{ title }}</title>
+<link rel="stylesheet" href="/static/style.css" /></head>
+<body>
+    <h1>{{ title }}</h1>
+    <form action="{{ action }}" method="POST">
+        <label for="username">Gebruikersnaam:</label><br>
+        <input type="text" id="username" name="username" required><br><br>
+        <label for="password">{% if new_password %}Huidig wachtwoord{% else %}Wachtwoord{% endif %}:</label><br>
+        <input type="password" id="password" name="password" required><br><br>
+        {% if new_password %}
+        <label for="new_password">Nieuw wachtwoord:</label><br>
+        <input type="password" id="new_password" name="new_password" required><br><br>
+        {% endif %}
+        <button type="submit">Verzenden</button>
+    </form>
+    <p><a href="/">Home</a></p>
+    <p><small>Container: <b>{{ instance }}</b> | database: {{ db_path }}</small></p>
+</body>
+</html>
