@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Resultaat</title>
+<link rel="stylesheet" href="/static/style.css" /></head>
+<body>
+    <h1 style="color: {{ 'darkgreen' if ok else 'darkred' }}">{{ message }}</h1>
+    {% if user %}
+    <table border="1" cellpadding="6">
+        <tr><th>username</th><th>account_created</th><th>last_login</th><th>num_logins</th></tr>
+        <tr><td>{{ user[0] }}</td><td>{{ user[1] }}</td><td>{{ user[2] }}</td><td>{{ user[3] }}</td></tr>
+    </table>
+    {% endif %}
+    <p><a href="/">Home</a></p>
+</body>
+</html>

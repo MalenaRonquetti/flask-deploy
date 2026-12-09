@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Gebruikers</title>
+<link rel="stylesheet" href="/static/style.css" /></head>
+<body>
+    <h1>Gebruikers (USER_SALTED)</h1>
+    <table border="1" cellpadding="6">
+        <tr><th>username</th><th>account_created</th><th>last_login</th><th>num_logins</th><th>salt</th><th>hash</th></tr>
+        {% for r in rows %}
+        <tr><td>{{ r[0] }}</td><td>{{ r[1] }}</td><td>{{ r[2] or "-" }}</td><td>{{ r[3] }}</td>
+            <td>{{ r[4][:8] }}…</td><td>{{ r[5][:16] }}…</td></tr>
+        {% endfor %}
+    </table>
+    <p><a href="/">Home</a></p>
+</body>
+</html>
