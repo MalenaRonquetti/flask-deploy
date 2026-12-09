@@ -4,7 +4,7 @@ from flask import Flask, render_template
 import datetime
 import socket
 
-VERSION = "v1.0"
+VERSION = "v1.1"
 
 microweb_app = Flask(__name__)
 
