@@ -60,6 +60,17 @@ if [ "$ASK" = 1 ]; then
     read -r -p "Druk Enter om de deployment te starten (Ctrl+C = stoppen) " _
 fi
 
+# Persistente data: laatste backup van de login-database terugzetten (zie backup_db.sh)
+if [ -f "$REPO_ROOT/backups/user_latest.db" ]; then
+    if $SSH "test -f $DB_DIR/user.db"; then
+        log "Database staat al op de server: backup niet teruggezet"
+    else
+        log "Backup van de login-database terugzetten (backups/user_latest.db)"
+        $SSH "mkdir -p $DB_DIR"
+        scp -q -P "$SSH_PORT" "$REPO_ROOT/backups/user_latest.db" "$SSH_USER@$SSH_HOST:$DB_DIR/user.db"
+    fi
+fi
+
 log "=== 5/6 Deployment ($MODE) ==="
 if [ "$MODE" = "venv" ]; then
     bash "$REPO_ROOT/scripts/deploy_venv.sh" || exit 1
