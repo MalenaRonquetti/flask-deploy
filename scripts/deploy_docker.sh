@@ -13,14 +13,22 @@ N="${REPLICAS:-1}"
 log "Venv-versie stoppen (zelfde poorten)"
 bash "$REPO_ROOT/scripts/stop_venv.sh"
 
-log "Oude containers verwijderen"
+# Volgorde: eerst bouwen (de oude containers draaien nog), dan pas vervangen -> korte onderbreking
+for app in $APPS; do
+    log "== $app: image bouwen (1 image voor $N containers)"
+    $DOCKER build -q -t "$app:latest" "$APP_DIR/apps/$app"
+done
+
+log "Oude containers stoppen en verwijderen"
 OLD=$($DOCKER ps -aq --filter "name=flask_app")
-[ -n "$OLD" ] && $DOCKER rm -f $OLD >/dev/null && log "Verwijderd: $(echo $OLD | wc -w) container(s)"
+if [ -n "$OLD" ]; then
+    $DOCKER stop $OLD >/dev/null
+    $DOCKER rm $OLD >/dev/null
+    log "Verwijderd: $(echo $OLD | wc -w) container(s)"
+fi
 
 for app in $APPS; do
     cport=$(app_port $app)                      # poort in de container
-    log "== $app: image bouwen (1 image voor $N containers)"
-    $DOCKER build -q -t "$app:latest" "$APP_DIR/apps/$app"
     EXTRA=""
     [ "$app" = "flask_app_login" ] && EXTRA="-v $DB_DIR:/data"   # gedeelde database, overleeft nieuwe containers
     for i in $(seq 1 "$N"); do
