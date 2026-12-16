@@ -8,12 +8,36 @@
 #   -y                                   -> niet wachten op Enter
 # Voorwaarde: het lab is gestart in CML, met de configs uit network/cml/.
 # ============================================================
+# ============================================================
+# VARIABELEN: ROUTER EN SERVER  (pas hier aan voor een andere opstelling)
+# Alles na de wipe gaat VIA DE ROUTER: de LABVM spreekt alleen het externe
+# adres van router-1 aan, de Static PAT-regels sturen door naar ubuntu-te.
+# ============================================================
+ROUTER_IP="192.168.132.100"      # router-1 Ethernet0/0 (extern adres, VMware NAT)
+ROUTER_GW="192.168.132.2"        # default gateway van router-1 (VMware NAT)
+ROUTER_INSIDE_IP="10.123.7.250"  # router-1 Ethernet0/1 = gateway van de server
+ROUTER_PORT_SSH="2222"           # Static PAT: ROUTER_IP:2222  -> SERVER_IP:22
+ROUTER_PORT_APP="50505"          # Static PAT: ROUTER_IP:50505 -> SERVER_IP:5050 (+1: 50506 -> 5051)
+ROUTER_PORT_LOGIN="55555"        # Static PAT: ROUTER_IP:55555 -> SERVER_IP:5555 (+1: 55556 -> 5556)
+SERVER_IP="10.123.7.254"         # ubuntu-te, intern achter router-1
+SERVER_USER="cisco"              # gebruiker op ubuntu-te
+# ============================================================
+
+# Doorgeven aan deploy.conf en aan de scripts die rebuild_all.sh start
+export SSH_HOST="$ROUTER_IP" SSH_PORT="$ROUTER_PORT_SSH" SSH_USER="$SERVER_USER" SERVER_IP
+export EXT_PORT_APP="$ROUTER_PORT_APP" EXT_PORT_LOGIN="$ROUTER_PORT_LOGIN"
+
 source "$(dirname "$0")/_labvm.sh"
 MODE="docker"; ASK=1
 for a in "$@"; do
     case "$a" in venv|docker) MODE="$a" ;; -y) ASK=0 ;; esac
 done
 START=$(date +%s)
+
+log "=== Variabelen ==="
+log "router-1 extern $ROUTER_IP (gateway $ROUTER_GW), intern $ROUTER_INSIDE_IP"
+log "server $SERVER_USER@$SERVER_IP, via router: SSH $ROUTER_IP:$ROUTER_PORT_SSH"
+log "apps via router: http://$ROUTER_IP:$ROUTER_PORT_APP  https://$ROUTER_IP:$ROUTER_PORT_LOGIN  (+1 voor container 2)"
 
 log "=== 1/6 Lokale repo bijwerken (git pull) ==="
 git -C "$REPO_ROOT" pull -q || log "git pull lukte niet, ik ga verder met de lokale versie"
